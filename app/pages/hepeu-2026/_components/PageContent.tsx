@@ -1,6 +1,5 @@
 'use client'
-import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
+import { Box, Typography } from '@mui/material'
 import Canvas from './Canvas'
 
 export default function PageContent() {
@@ -80,7 +79,7 @@ export default function PageContent() {
           flexDirection: 'column',
           textAlign: 'right',
           color: 'white',
-          filter: 'drop-shadow(0 0 0.3rem rgba(0, 0.04, 0.04, 0.5))',
+          textShadow: '0 1px 4px rgba(0, 0, 0, 0.8), 0 0 2px rgba(255, 255, 255, 0.6)',
         }}
       >
         <Typography component='h1' variant='h1' sx={{ fontSize: { xs: '20px', md: '24px' }, margin: '0 0 0.25em' }}>

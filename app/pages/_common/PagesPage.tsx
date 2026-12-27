@@ -1,9 +1,6 @@
 'use client'
-import Breadcrumbs from '@/app/_common/Breadcrumbs'
-import Box from '@mui/material/Box'
-import Container from '@mui/material/Container'
-import MuiLink from '@mui/material/Link'
-import Typography from '@mui/material/Typography'
+import { Breadcrumbs } from '@/app/_common'
+import { Box, Container, Link as MuiLink, Typography } from '@mui/material'
 import Link from 'next/link'
 import { ReactNode } from 'react'
 

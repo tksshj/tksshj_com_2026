@@ -1,26 +1,36 @@
 'use client'
-import { useIsMobile } from '@/app/_common/utils'
-import Box from '@mui/material/Box'
-import { useEffect, useRef } from 'react'
+import { useMobile } from '@/app/_common'
+import { Box } from '@mui/material'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import fragmentShader from './frag.glsl'
 import vertexShader from './vert.glsl'
 
 export default function Canvas() {
-  const mobile = useIsMobile()
+  const mobile = useMobile()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const [{ ww, wh }, setSize] = useState({ ww: 0, wh: 0 })
 
   useEffect(() => {
-    if (!canvasRef.current) {
+    const canvas = canvasRef.current
+    if (!canvas) {
+      return
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({ ww: entry.contentRect.width, wh: entry.contentRect.height })
+    })
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (ww <= 0 || wh <= 0) {
       return
     }
     const canvas = canvasRef.current
     if (!canvas) {
       return
     }
-    const ww = window.innerWidth
-    const wh = window.innerHeight
-
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(75, ww / wh, 0.1, 100)
     camera.position.z = 5
@@ -32,7 +42,7 @@ export default function Canvas() {
     })
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.setSize(ww, wh)
+    renderer.setSize(ww, wh, false)
 
     const particleCount = 4000
 
@@ -80,10 +90,12 @@ export default function Canvas() {
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate)
 
-      const rotateX = (window.scrollY / (wh * 4)) * Math.PI * 2.0
-      material.uniforms.uRotation.value = new THREE.Vector2(rotateX, 0)
-
       timer.update()
+      const targetX = (window.scrollY / (wh * 4)) * Math.PI * 2.0
+      const rotation = material.uniforms.uRotation.value
+      const smoothing = 1 - Math.exp(-10 * timer.getDelta())
+      rotation.x += (targetX - rotation.x) * smoothing
+
       const elapsed = timer.getElapsed()
       material.uniforms.uTime.value = elapsed
       renderer.render(scene, camera)
@@ -97,7 +109,7 @@ export default function Canvas() {
       material.dispose()
       renderer.dispose()
     }
-  }, [mobile])
+  }, [mobile, ww, wh])
 
   return (
     <Box
@@ -106,8 +118,9 @@ export default function Canvas() {
       sx={{
         position: 'fixed',
         inset: 0,
+        top: '-10lvh',
         width: '100vw',
-        height: '100svh',
+        height: '120lvh',
         display: 'block',
         pointerEvents: 'none',
       }}
