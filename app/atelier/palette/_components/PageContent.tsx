@@ -7,8 +7,6 @@ const items = [
   { color: theme.palette.primary.main, text: 'theme.palette.primary.main' },
   { color: theme.palette.primary.light, text: 'theme.palette.primary.light' },
   { color: theme.palette.primary.dark, text: 'theme.palette.primary.dark' },
-  { color: theme.palette.accent.main, text: 'theme.palette.accent.main' },
-  { color: theme.palette.accent.subtle, text: 'theme.palette.accent.subtle' },
   { color: theme.palette.background.default, text: 'theme.palette.background.default' },
   { color: theme.palette.background.paper, text: 'theme.palette.background.paper' },
   { color: theme.palette.text.primary, text: 'theme.palette.text.primary' },

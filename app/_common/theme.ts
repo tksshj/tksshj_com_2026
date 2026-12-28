@@ -1,21 +1,5 @@
 'use client'
-
 import { alpha, createTheme, PaletteOptions } from '@mui/material/styles'
-
-declare module '@mui/material/styles' {
-  interface Palette {
-    accent: {
-      main: string
-      subtle: string
-    }
-  }
-  interface PaletteOptions {
-    accent?: {
-      main: string
-      subtle: string
-    }
-  }
-}
 
 export const hepeuNavy = {
   50: '#f4f5f7',
@@ -37,10 +21,6 @@ export const palette: PaletteOptions = {
     light: hepeuNavy[400],
     dark: hepeuNavy[800],
     contrastText: '#ffffff',
-  },
-  accent: {
-    main: '#e91e63',
-    subtle: alpha('#e91e63', 0.04),
   },
   background: {
     default: hepeuNavy[100],
@@ -72,16 +52,6 @@ const theme = createTheme({
     borderRadius: 8,
   },
   components: {
-    // MuiCssBaseline: {
-    //   styleOverrides: (theme) => ({
-    //     html: {
-    //       fontSize: '14px',
-    //       [theme.breakpoints.up('md')]: {
-    //         fontSize: '16px',
-    //       },
-    //     },
-    //   }),
-    // },
     MuiTypography: {
       styleOverrides: {
         h1: {
@@ -134,7 +104,7 @@ const theme = createTheme({
     MuiInputBase: {
       styleOverrides: {
         input: {
-          fontSize: '14px',
+          fontSize: '13px',
           '@media (max-width:600px)': {
             fontSize: '16px',
           },
