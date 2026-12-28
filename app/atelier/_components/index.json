@@ -25,11 +25,6 @@
     "description": "fragmentでcircle4つ"
   },
   {
-    "path": "/atelier/bokeh-circles-03",
-    "title": "bokeh-circles-03",
-    "description": "fragmentでcircle4つ"
-  },
-  {
     "path": "/atelier/canvas",
     "title": "canvas",
     "description": "HTMLのcanvasに2d contextで描画"

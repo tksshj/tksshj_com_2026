@@ -1,6 +1,6 @@
 'use client'
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
-import Box from '@mui/material/Box'
+import { ArrowDownward } from '@mui/icons-material'
+import { Box } from '@mui/material'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Canvas from './Canvas'
 
@@ -79,7 +79,7 @@ export default function PageContent() {
           justifyContent: 'center',
         }}
       >
-        <ArrowDownwardIcon sx={{ fontSize: '20vw', color: (theme) => theme.palette.text.primary }} />
+        <ArrowDownward sx={{ fontSize: '20vw', color: (theme) => theme.palette.text.primary }} />
       </Box>
 
       <span
