@@ -3,6 +3,7 @@ import { useMobile } from '@/app/_common'
 import { Box } from '@mui/material'
 import { RefObject, useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; ww: number; wh: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -36,7 +37,14 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     const columns = Math.ceil(ww / cubeSize) + 1
     const rows = Math.ceil(wh / cubeSize) + 1
 
-    const geometry = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize)
+    // const geometry = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize)
+    const geometry = new RoundedBoxGeometry(
+      cubeSize,
+      cubeSize,
+      cubeSize,
+      4, // 角の分割数
+      5, // 角の丸み
+    )
     const material = new THREE.MeshStandardMaterial({ color: 0xffffff })
 
     const cubes: THREE.Mesh[] = []
@@ -52,11 +60,24 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
       }
     }
 
-    const light = new THREE.DirectionalLight(0xffffff, 2)
-    light.position.set(1, 2, 3)
-    scene.add(light)
+    const rotations = cubes.map(() => ({
+      x: (Math.random() - 0.5) * Math.PI,
+      y: (Math.random() - 0.5) * Math.PI,
+      z: (Math.random() - 0.5) * Math.PI,
+    }))
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.5))
+    const ambientLight = new THREE.AmbientLight(0xffffff, 2)
+    scene.add(ambientLight)
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1)
+    directionalLight.position.set(1, 2, 3)
+    scene.add(directionalLight)
+
+    // const light = new THREE.DirectionalLight(0xffffff, 2)
+    // light.position.set(1, 2, 3)
+    // scene.add(light)
+
+    // scene.add(new THREE.AmbientLight(0xffffff, 0.5))
 
     let rafId = 0
     let running = true
@@ -73,9 +94,15 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
       const smoothing = 1 - Math.exp(-10 * dt)
       currentPos += (posRef.current - currentPos) * smoothing
 
-      cubes[1].position.z = currentPos * 100
-      cubes[1].rotation.x = currentPos * 0.5
-      cubes[1].rotation.y = currentPos * 0.5
+      const progress = currentPos < 0.5 ? Math.min(1, currentPos / 0.4) : 1 - (currentPos - 0.5) / 0.5
+
+      const scale = 1 - progress * 0.5
+
+      cubes.forEach((cube, index) => {
+        cube.scale.setScalar(scale)
+
+        cube.rotation.set(rotations[index].x * progress, rotations[index].y * progress, rotations[index].z * progress)
+      })
 
       renderer.render(scene, camera)
       rafId = requestAnimationFrame(animate)
