@@ -48,7 +48,7 @@ export default function PageContent() {
       sx={{
         position: 'relative',
         width: '100vw',
-        height: '500lvh',
+        height: '300lvh',
       }}
     >
       <Box
