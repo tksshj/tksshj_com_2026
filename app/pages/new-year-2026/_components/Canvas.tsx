@@ -1,5 +1,5 @@
-import Box from '@mui/material/Box'
-import { RefObject, useEffect, useRef } from 'react'
+import { Box } from '@mui/material'
+import { RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
 import fragmentShader from './kakyo.frag'
 import vertexShader from './kakyo.vert'
@@ -19,34 +19,48 @@ function shuffleIndices(n: number) {
   return arr
 }
 
-export default function Canvas({ posRef }: { posRef: RefObject<number> }) {
-  const mountRef = useRef<HTMLDivElement | null>(null)
-  const { canvasRef, points } = useKakyoPoints()
+export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; ww: number; wh: number }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const { canvasRef: kakyoCanvasRef, points } = useKakyoPoints({ text: '佳境', ww, wh })
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) {
+      return
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      console.log(`canvas: ${entry.contentRect.height}`)
+    })
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
-    if (!canvasRef.current || points.length <= 0) {
+    if (!kakyoCanvasRef.current || points.length <= 0) {
       return
     }
-    const mount = mountRef.current
-    if (!mount) {
+    const canvas = canvasRef.current
+    if (!canvas) {
       return
     }
-    const width = mount.clientWidth
-    const height = mount.clientHeight
 
-    const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true })
-    renderer.setSize(width, height)
-    renderer.setPixelRatio(window.devicePixelRatio)
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+    })
+
+    renderer.setPixelRatio(window.devicePixelRatio, 2)
+    renderer.setSize(ww, wh, false)
     // renderer.setClearColor(0xffffff, 1)
-    renderer.setClearColor(0xe4e7ec, 1)
-    mount.appendChild(renderer.domElement)
+    // renderer.setClearColor(0xe4e7ec, 1)
 
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10)
     camera.position.z = 1
 
     const scene = new THREE.Scene()
 
-    const texture = new THREE.CanvasTexture(canvasRef.current)
+    const texture = new THREE.CanvasTexture(kakyoCanvasRef.current)
     texture.minFilter = THREE.LinearFilter
     texture.magFilter = THREE.LinearFilter
     texture.needsUpdate = true
@@ -128,7 +142,7 @@ export default function Canvas({ posRef }: { posRef: RefObject<number> }) {
         uPos: { value: 0 },
         uGridW: { value: gridSize },
         uGridH: { value: gridSize },
-        uResolution: { value: new THREE.Vector2(width, height) },
+        uResolution: { value: new THREE.Vector2(ww, wh) },
       },
       vertexShader: vertexShader,
       fragmentShader: fragmentShader,
@@ -167,39 +181,51 @@ export default function Canvas({ posRef }: { posRef: RefObject<number> }) {
       textureMaterial.dispose()
       pointsGeometry.dispose()
       pointsMaterial.dispose()
-      mount.removeChild(renderer.domElement)
     }
-  }, [canvasRef, points, posRef])
+  }, [posRef, ww, wh, canvasRef, points, kakyoCanvasRef])
 
   return (
     <Box
+      ref={canvasRef}
+      component='canvas'
       sx={{
-        position: 'relative',
         width: '100%',
         height: '100%',
+        display: 'block',
+        pointerEvents: 'none',
       }}
-    >
-      <Box
-        sx={{
-          position: 'absolute',
-          left: '0',
-          top: '0',
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          justifyContent: 'center',
-        }}
-      >
-        <Box
-          sx={{
-            // aspectRatio: 1,
-            width: '100%',
-            height: '100%',
-            canvas: { width: '100%' },
-          }}
-          ref={mountRef}
-        />
-      </Box>
-    </Box>
+    />
   )
+
+  // return (
+  //   <Box
+  //     sx={{
+  //       position: 'relative',
+  //       width: '100%',
+  //       height: '100%',
+  //     }}
+  //   >
+  //     <Box
+  //       sx={{
+  //         position: 'absolute',
+  //         left: '0',
+  //         top: '0',
+  //         width: '100%',
+  //         height: '100%',
+  //         display: 'flex',
+  //         justifyContent: 'center',
+  //       }}
+  //     >
+  //       <Box
+  //         sx={{
+  //           // aspectRatio: 1,
+  //           width: '100%',
+  //           height: '100%',
+  //           canvas: { width: '100%' },
+  //         }}
+  //         ref={mountRef}
+  //       />
+  //     </Box>
+  //   </Box>
+  // )
 }

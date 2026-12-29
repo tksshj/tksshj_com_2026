@@ -1,23 +1,22 @@
 'use client'
 import { useMobile } from '@/app/_common'
 import { Box } from '@mui/material'
-import { useEffect, useRef, useState } from 'react'
+import { RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
 import fragmentShader from './frag.glsl'
 import vertexShader from './vert.glsl'
 
-export default function Canvas() {
+export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; ww: number; wh: number }) {
   const mobile = useMobile()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const [{ ww, wh }, setSize] = useState({ ww: 0, wh: 0 })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) {
       return
     }
     const observer = new ResizeObserver(([entry]) => {
-      setSize({ ww: entry.contentRect.width, wh: entry.contentRect.height })
+      console.log(`canvas: ${entry.contentRect.height}`)
     })
     observer.observe(canvas)
     return () => observer.disconnect()
@@ -91,7 +90,7 @@ export default function Canvas() {
       animationFrameId = requestAnimationFrame(animate)
 
       timer.update()
-      const targetX = (window.scrollY / (wh * 4)) * Math.PI * 2.0
+      const targetX = posRef.current * Math.PI * 2.0
       const rotation = material.uniforms.uRotation.value
       const smoothing = 1 - Math.exp(-10 * timer.getDelta())
       rotation.x += (targetX - rotation.x) * smoothing
@@ -109,18 +108,15 @@ export default function Canvas() {
       material.dispose()
       renderer.dispose()
     }
-  }, [mobile, ww, wh])
+  }, [posRef, ww, wh, mobile])
 
   return (
     <Box
       ref={canvasRef}
       component='canvas'
       sx={{
-        position: 'fixed',
-        inset: 0,
-        top: '-10lvh',
-        width: '100vw',
-        height: '120lvh',
+        width: '100%',
+        height: '100%',
         display: 'block',
         pointerEvents: 'none',
       }}

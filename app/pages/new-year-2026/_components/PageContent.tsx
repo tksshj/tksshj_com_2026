@@ -5,29 +5,26 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Canvas from './Canvas'
 
 export default function PageContent() {
-  const nLvh = 5
-  const lvhRef = useRef(0)
+  const [{ ww, wh }, setSize] = useState({ ww: 0, wh: 0 })
   const posRef = useRef(0)
   const iconContainerRef = useRef<HTMLDivElement | null>(null)
   const canvasContainerRef = useRef<HTMLDivElement | null>(null)
   const [canvasKey, setCanvasKey] = useState(0)
-  const resizeTimerRef = useRef<number | null>(null)
-
-  const handleScroll = () => {
-    if (lvhRef.current == 0) {
-      return
-    }
-    posRef.current = Math.min(1.0, window.scrollY / (lvhRef.current * nLvh * 0.9))
-    if (0.05 < posRef.current && iconContainerRef.current) {
-      iconContainerRef.current.style.display = 'none'
-    }
-  }
 
   useEffect(() => {
-    const docEl = document.documentElement
-    const scrollableHeight = docEl.scrollHeight - docEl.clientHeight
-    lvhRef.current = scrollableHeight / nLvh
+    const handleScroll = () => {
+      const docEl = document.documentElement
+      const scrollableHeight = docEl.scrollHeight - docEl.clientHeight
+      if (scrollableHeight <= 0) {
+        posRef.current = 0
+        return
+      }
+      posRef.current = Math.min(1.0, window.scrollY / scrollableHeight)
 
+      if (0.05 < posRef.current && iconContainerRef.current) {
+        iconContainerRef.current.style.display = 'none'
+      }
+    }
     window.addEventListener('scroll', handleScroll)
     handleScroll()
     return () => {
@@ -36,41 +33,45 @@ export default function PageContent() {
   }, [])
 
   useLayoutEffect(() => {
-    const element = canvasContainerRef.current
-    if (!element) {
+    const canvasContainer = canvasContainerRef.current
+    if (!canvasContainer) {
       return
     }
-    const observer = new ResizeObserver(() => {
-      if (resizeTimerRef.current !== null) {
-        window.clearTimeout(resizeTimerRef.current)
-      }
-      resizeTimerRef.current = window.setTimeout(() => {
-        setCanvasKey((current) => current + 1)
-        resizeTimerRef.current = null
-      }, 150)
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({ ww: entry.contentRect.width, wh: entry.contentRect.height })
+      console.log(`canvasContainer: ${entry.contentRect.height}`)
     })
-    observer.observe(element)
-    return () => {
-      observer.disconnect()
-      if (resizeTimerRef.current !== null) {
-        window.clearTimeout(resizeTimerRef.current)
-      }
-    }
+    observer.observe(canvasContainer)
+    return () => observer.disconnect()
   }, [])
 
   return (
     <Box
       sx={{
         position: 'relative',
-        height: `${100 * nLvh}lvh`,
+        width: '100vw',
+        height: '500lvh',
+        background: 'linear-gradient(182deg, #00000000, #00000000, #000000E0, #00000000)',
       }}
     >
+      <Box
+        ref={canvasContainerRef}
+        sx={{
+          position: 'fixed',
+          left: '0',
+          top: '-10lvh',
+          width: '100vw',
+          height: '120lvh',
+        }}
+      >
+        <Canvas posRef={posRef} ww={ww} wh={wh} />
+      </Box>
+
       <Box
         ref={iconContainerRef}
         sx={{
           position: 'fixed',
-          left: '0',
-          top: '0',
+          insets: '0',
           width: '100vw',
           height: '100vh',
           zIndex: '99',
@@ -92,19 +93,6 @@ export default function PageContent() {
       >
         佳境
       </span>
-      <Box
-        ref={canvasContainerRef}
-        sx={{
-          position: 'sticky',
-          left: '0',
-          top: '0',
-          width: '100vw',
-          height: '100lvh',
-          overflow: 'hidden',
-        }}
-      >
-        {0 < canvasKey && <Canvas key={canvasKey} posRef={posRef} />}
-      </Box>
     </Box>
   )
 }

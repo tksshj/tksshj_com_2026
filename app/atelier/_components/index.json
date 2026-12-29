@@ -195,8 +195,13 @@
     "description": "points, canvas"
   },
   {
-    "path": "/atelier/scroll",
-    "title": "scroll",
+    "path": "/atelier/scroll-01",
+    "title": "scroll-01",
+    "description": ""
+  },
+  {
+    "path": "/atelier/scroll-02",
+    "title": "scroll-02",
     "description": ""
   },
   {

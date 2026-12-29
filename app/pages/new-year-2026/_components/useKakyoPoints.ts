@@ -6,14 +6,21 @@ export type Vec3 = { x: number; y: number; z: number }
 const TARGET_POINTS = 5000
 const TEXT = '佳境'
 
-export default function useCanvasMaskPoints() {
+export default function useCanvasMaskPoints({ text, ww, wh }: { text: string; ww: number; wh: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [points, setPoints] = useState<Vec3[]>([])
 
   useEffect(() => {
+    console.log('useKakyoPoint')
+
+    if (ww <= 0 || wh <= 0) {
+      return
+    }
+
     let cancelled = false
 
     const run = async () => {
+      console.log('run')
       await document.fonts.ready
       if (cancelled) {
         return
@@ -24,8 +31,8 @@ export default function useCanvasMaskPoints() {
       if (!context) {
         return
       }
-      const width = window.innerWidth
-      const height = window.innerHeight
+      const width = ww // window.innerWidth
+      const height = wh // window.innerHeight * 1.2
       const fontSize = height * 0.25
 
       canvas.width = width
@@ -37,7 +44,7 @@ export default function useCanvasMaskPoints() {
       context.textAlign = 'center'
       context.textBaseline = 'middle'
 
-      const chars = TEXT.split('')
+      const chars = text.split('')
       const centerX = width / 2
       const centerY = height / 2
       const lineHeight = fontSize * 1.25
@@ -75,7 +82,7 @@ export default function useCanvasMaskPoints() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [text, ww, wh])
 
   return {
     canvasRef: canvasRef,

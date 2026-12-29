@@ -35,11 +35,7 @@ export default function PageContent() {
             },
           }}
         >
-          <Typography
-            component='h3'
-            variant='h3'
-            sx={{ margin: '0 0 16px', color: (theme) => theme.palette.accent.main }}
-          >
+          <Typography component='h3' variant='h3' sx={{ margin: '0 0 16px', color: '#e91e63' }}>
             component: {item.component}, variant: {item.variant}
           </Typography>
           <Typography component={item.component} variant={item.variant} sx={{ margin: '0 0 16px' }}>
