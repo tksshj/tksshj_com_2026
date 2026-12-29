@@ -86,7 +86,12 @@ void main() {
   float noise = gnoise21(gridPos.xy * (uTime + 100.0) * 0.01);
   float seed = noise * (10.0 + uTime);
   flowPos.xy += flow(gridPos.xy * 0.1 + seed * 0.2, uTime * 0.1) * strength;
-  vec3 pos = mix(flowPos * gnoise21(flowPos.xy) * 2.0, position, uPos);
+  vec3 scatteredPos = flowPos * gnoise21(flowPos.xy) * 2.5;
+  float aspect = uResolution.x / uResolution.y;
+  scatteredPos.x *= 1.0 / aspect;
+  scatteredPos.y *= aspect;
+
+  vec3 pos = mix(scatteredPos, position, uPos);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   gl_PointSize = 4.0 + (1.0 - uPos) * 200.0 * noise;
 }
