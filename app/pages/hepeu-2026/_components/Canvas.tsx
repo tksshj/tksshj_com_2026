@@ -17,6 +17,11 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     }
     const observer = new ResizeObserver(([entry]) => {
       console.log(`canvas: ${entry.contentRect.height}`)
+      console.log({
+        canvasBottom: canvas.getBoundingClientRect().bottom,
+        innerHeight: window.innerHeight,
+        visualHeight: window.visualViewport?.height,
+      })
     })
     observer.observe(canvas)
     return () => observer.disconnect()

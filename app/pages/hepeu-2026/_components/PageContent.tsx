@@ -59,6 +59,7 @@ export default function PageContent() {
       >
         <Canvas posRef={posRef} ww={ww} wh={wh} />
       </Box>
+
       <Box
         sx={{
           position: 'fixed',

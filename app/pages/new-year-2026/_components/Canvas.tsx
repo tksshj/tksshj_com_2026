@@ -1,3 +1,4 @@
+'use client'
 import { Box } from '@mui/material'
 import { RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
@@ -30,13 +31,18 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     }
     const observer = new ResizeObserver(([entry]) => {
       console.log(`canvas: ${entry.contentRect.height}`)
+      console.log({
+        canvasBottom: canvas.getBoundingClientRect().bottom,
+        innerHeight: window.innerHeight,
+        visualHeight: window.visualViewport?.height,
+      })
     })
     observer.observe(canvas)
     return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
-    if (!kakyoCanvasRef.current || points.length <= 0) {
+    if (ww <= 0 || wh <= 0 || !kakyoCanvasRef.current || points.length <= 0) {
       return
     }
     const canvas = canvasRef.current
@@ -44,21 +50,25 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
       return
     }
 
+    const scene = new THREE.Scene()
+
+    // const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10)
+    // camera.position.z = 1
+
+    const camera = new THREE.PerspectiveCamera(75, ww / wh, 0.1, 100)
+    camera.position.z = 5
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
       antialias: true,
     })
 
-    renderer.setPixelRatio(window.devicePixelRatio, 2)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(ww, wh, false)
     // renderer.setClearColor(0xffffff, 1)
     // renderer.setClearColor(0xe4e7ec, 1)
-
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10)
-    camera.position.z = 1
-
-    const scene = new THREE.Scene()
+    // renderer.setClearColor(0xff0000, 1)
 
     const texture = new THREE.CanvasTexture(kakyoCanvasRef.current)
     texture.minFilter = THREE.LinearFilter
@@ -105,7 +115,7 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     textureGeometry.setIndex([0, 1, 2, 0, 2, 3])
 
     const textureMesh = new THREE.Mesh(textureGeometry, textureMaterial)
-    scene.add(textureMesh)
+    // scene.add(textureMesh)
 
     const total = points.length
     const gridSize = Math.floor(Math.sqrt(total))
