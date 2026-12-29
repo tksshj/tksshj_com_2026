@@ -136,7 +136,7 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
 
       pointsMaterial.uniforms.uTime.value += dt
 
-      const pointsPos = currentPos < 0.5 ? currentPos / 0.5 : 1.0 - (currentPos - 0.5) / 0.5
+      const pointsPos = currentPos < 0.5 ? Math.min(1.0, currentPos / 0.4) : 1.0 - (currentPos - 0.5) / 0.5
       pointsMaterial.uniforms.uPos.value = Math.min(1.0, pointsPos)
 
       renderer.render(scene, camera)
