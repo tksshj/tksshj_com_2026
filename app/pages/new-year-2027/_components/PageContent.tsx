@@ -75,7 +75,7 @@ export default function PageContent() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          mixBlendMode: 'overlay',
+          mixBlendMode: 'difference',
         }}
       >
         <ArrowDownward sx={{ fontSize: '20vw', color: (theme) => theme.palette.text.primary }} />

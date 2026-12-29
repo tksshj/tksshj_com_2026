@@ -4,13 +4,17 @@ import { Box } from '@mui/material'
 import { RefObject, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import textFragmentShader from './text.frag'
+import textVertexShader from './text.vert'
+import useTextCanvas from './useTextCanvas'
 
 export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; ww: number; wh: number }) {
   const mobile = useMobile()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const textCanvas = useTextCanvas({ text: '精進', ww, wh })
 
   useEffect(() => {
-    if (ww <= 0 || wh <= 0) {
+    if (ww <= 0 || wh <= 0 || !textCanvas) {
       return
     }
     const canvas = canvasRef.current
@@ -34,7 +38,10 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(ww, wh, false)
 
-    const cubeSize = mobile ? 75 : 120
+    const textTexture = new THREE.CanvasTexture(textCanvas)
+    textTexture.colorSpace = THREE.SRGBColorSpace
+
+    const cubeSize = mobile ? 75 : 150
     const columns = Math.ceil(ww / cubeSize) + 1
     const rows = Math.ceil(wh / cubeSize) + 1
 
@@ -97,6 +104,106 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
 
     const groupDirections = Array.from({ length: groupColumns * groupRows }, () => (Math.random() < 0.5 ? -1 : 1))
 
+    const cubeMaterials: THREE.MeshStandardMaterial[] = []
+
+    cubes.forEach((cube, index) => {
+      const start = initialPositions[index]
+      const center = groupCenters[index]
+
+      // グループ移動後のキューブの中心位置
+      const finalCenter = new THREE.Vector2(start.x, start.y)
+
+      if (center) {
+        const row = Math.floor(index / columns)
+        const column = index % columns
+        const groupIndex = Math.floor(row / 2) * groupColumns + Math.floor(column / 2)
+        const angle = (groupDirections[groupIndex] * Math.PI) / 2
+
+        const x = start.x - center.x
+        const y = start.y - center.y
+
+        finalCenter.set(
+          center.x + x * Math.cos(angle) - y * Math.sin(angle),
+          center.y + x * Math.sin(angle) + y * Math.cos(angle),
+        )
+      }
+
+      const cubeMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff })
+
+      cubeMaterial.onBeforeCompile = (shader) => {
+        shader.uniforms.uTextTexture = { value: textTexture }
+        shader.uniforms.uTextCenter = { value: finalCenter }
+        shader.uniforms.uResolution = { value: new THREE.Vector2(ww, wh) }
+
+        // 裏返った後、裏面は z = cubeSize / 2 に来る
+        shader.uniforms.uProjectionScale = {
+          value: distance / (distance - cubeSize / 2),
+        }
+
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            ${textVertexShader}`,
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+        vLocalPosition = position;
+        vLocalNormal = normal;`,
+          )
+
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            ${textFragmentShader}`,
+          )
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+        diffuseColor.rgb = applyText(diffuseColor.rgb);`,
+          )
+      }
+
+      cube.material = cubeMaterial
+      cubeMaterials.push(cubeMaterial)
+    })
+
+    const boardZ = cubeSize / 2 + 2
+    const boardScale = (distance - boardZ) / distance
+    const boardWidth = ww * boardScale
+    const boardHeight = wh * boardScale
+
+    const board = new THREE.Group()
+    board.position.z = boardZ
+    scene.add(board)
+
+    const boardGeometry = new THREE.PlaneGeometry(boardWidth, boardHeight)
+
+    const boardMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })
+
+    const boardMesh = new THREE.Mesh(boardGeometry, boardMaterial)
+    boardMesh.renderOrder = 1
+    board.add(boardMesh)
+
+    const textMaterial = new THREE.MeshBasicMaterial({
+      map: textTexture,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })
+
+    const textMesh = new THREE.Mesh(boardGeometry, textMaterial)
+    textMesh.position.z = 0.1
+    textMesh.renderOrder = 2
+    board.add(textMesh)
+
     const ambientLight = new THREE.AmbientLight(0xffffff, 2)
     scene.add(ambientLight)
 
@@ -121,8 +228,8 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
 
       const shrinkProgress = THREE.MathUtils.smoothstep(currentPos, 0, 0.3)
       const scatterProgress = THREE.MathUtils.smoothstep(currentPos, 0.1, 0.45)
-      const alignProgress = THREE.MathUtils.smoothstep(currentPos, 0.5, 1)
-      const growProgress = THREE.MathUtils.smoothstep(currentPos, 0.75, 1)
+      const alignProgress = THREE.MathUtils.smoothstep(currentPos, 0.5, 0.9)
+      const growProgress = THREE.MathUtils.smoothstep(currentPos, 0.75, 0.9)
       const scale = 1 - shrinkProgress * 0.5 + growProgress * 0.5
 
       cubes.forEach((cube, index) => {
@@ -156,6 +263,15 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
         }
       })
 
+      // スクロール開始時の白い板を消す
+      const initialBoardOpacity = 1 - THREE.MathUtils.smoothstep(currentPos, 0, 0.1)
+
+      // スクロール終盤に文字付きの板を表示する
+      const finalBoardOpacity = THREE.MathUtils.smoothstep(currentPos, 0.9, 1)
+
+      boardMaterial.opacity = Math.max(initialBoardOpacity, finalBoardOpacity)
+      textMaterial.opacity = finalBoardOpacity
+
       renderer.render(scene, camera)
       rafId = requestAnimationFrame(animate)
     }
@@ -164,11 +280,15 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     return () => {
       running = false
       cancelAnimationFrame(rafId)
+      textTexture.dispose()
       geometry.dispose()
       material.dispose()
       renderer.dispose()
+      boardGeometry.dispose()
+      boardMaterial.dispose()
+      textMaterial.dispose()
     }
-  }, [posRef, ww, wh, canvasRef])
+  }, [posRef, ww, wh, canvasRef, textCanvas])
 
   return (
     <Box
