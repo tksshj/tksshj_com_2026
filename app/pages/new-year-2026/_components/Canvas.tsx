@@ -2,8 +2,10 @@
 import { Box } from '@mui/material'
 import { RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
-import fragmentShader from './kakyo.frag'
-import vertexShader from './kakyo.vert'
+import bgFragmentShader from './bg.frag'
+import bgVertexShader from './bg.vert'
+import kakyoFragmentShader from './kakyo.frag'
+import kakyoVertexShader from './kakyo.vert'
 import useKakyoPoints from './useKakyoPoints'
 
 function shuffleIndices(n: number) {
@@ -51,24 +53,16 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     }
 
     const scene = new THREE.Scene()
-
-    // const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10)
-    // camera.position.z = 1
-
-    const camera = new THREE.PerspectiveCamera(75, ww / wh, 0.1, 100)
-    camera.position.z = 5
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10)
+    camera.position.z = 1
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
       antialias: true,
     })
-
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(ww, wh, false)
-    // renderer.setClearColor(0xffffff, 1)
-    // renderer.setClearColor(0xe4e7ec, 1)
-    // renderer.setClearColor(0xff0000, 1)
 
     const texture = new THREE.CanvasTexture(kakyoCanvasRef.current)
     texture.minFilter = THREE.LinearFilter
@@ -80,31 +74,8 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
         uTexture: { value: texture },
         uPos: { value: 0 },
       },
-      vertexShader: `
-        precision mediump float;
-
-        varying vec2 vUv;
-
-        void main() {
-          vUv = position.xy * 0.5 + 0.5;
-          gl_Position = vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        precision mediump float;
-
-        uniform sampler2D uTexture;
-        uniform float uPos;
-        varying vec2 vUv;
-
-        void main() {
-          vec4 color = texture2D(uTexture, vUv);
-          if (uPos < 0.5) {
-            discard;
-          }
-          gl_FragColor = color;
-        }
-      `,
+      vertexShader: bgVertexShader,
+      fragmentShader: bgFragmentShader,
     })
 
     const textureGeometry = new THREE.BufferGeometry()
@@ -154,8 +125,8 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
         uGridH: { value: gridSize },
         uResolution: { value: new THREE.Vector2(ww, wh) },
       },
-      vertexShader: vertexShader,
-      fragmentShader: fragmentShader,
+      vertexShader: kakyoVertexShader,
+      fragmentShader: kakyoFragmentShader,
     })
 
     const pointsMesh = new THREE.Points(pointsGeometry, pointsMaterial)

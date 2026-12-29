@@ -22,7 +22,7 @@ export default function PageContent() {
       posRef.current = Math.min(1.0, window.scrollY / scrollableHeight)
 
       if (0.05 < posRef.current && iconContainerRef.current) {
-        iconContainerRef.current.style.display = 'none'
+        iconContainerRef.current.style.opacity = '0'
       }
     }
     window.addEventListener('scroll', handleScroll)
@@ -51,7 +51,6 @@ export default function PageContent() {
         position: 'relative',
         width: '100vw',
         height: '500lvh',
-        background: 'linear-gradient(182deg, #00000000, #00000000, #000000E0, #00000000)',
       }}
     >
       <Box
@@ -68,54 +67,6 @@ export default function PageContent() {
       </Box>
 
       <Box
-        sx={{
-          position: 'fixed',
-          left: '0',
-          top: '0',
-          width: '100vw',
-          height: { xs: '80lvh', md: '85lvh' },
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          mixBlendMode: 'overlay',
-        }}
-      >
-        <Typography
-          component='h1'
-          variant='h1'
-          sx={{
-            fontWeight: '900',
-            fontSize: `20vmin`,
-
-            animation: 'fadeIn 2s ease-out forwards',
-            '@keyframes fadeIn': {
-              '0%': {
-                opacity: '0',
-                transform: 'translateY(3vmin) scale(0.9)',
-              },
-              '10%': {
-                opacity: '0.2',
-                transform: 'translateY(0), scale(1.0)',
-              },
-              '20%': {
-                opacity: '0.4',
-              },
-              '100%': {
-                opacity: '0.6',
-                transform: 'translateY(0), scale(1.0)',
-              },
-            },
-          }}
-        >
-          HEPEU
-        </Typography>
-      </Box>
-    </Box>
-  )
-}
-
-/*
-      <Box
         ref={iconContainerRef}
         sx={{
           position: 'fixed',
@@ -126,10 +77,16 @@ export default function PageContent() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          mixBlendMode: 'overlay',
         }}
       >
         <ArrowDownward sx={{ fontSize: '20vw', color: (theme) => theme.palette.text.primary }} />
       </Box>
+    </Box>
+  )
+}
+
+/*
 
       <span
         style={{

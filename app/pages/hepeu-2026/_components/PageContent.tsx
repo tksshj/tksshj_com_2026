@@ -32,7 +32,6 @@ export default function PageContent() {
     }
     const observer = new ResizeObserver(([entry]) => {
       setSize({ ww: entry.contentRect.width, wh: entry.contentRect.height })
-      console.log(`canvasContainer: ${entry.contentRect.height}`)
     })
     observer.observe(canvasContainer)
     return () => observer.disconnect()

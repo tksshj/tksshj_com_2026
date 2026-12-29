@@ -1,7 +1,7 @@
 'use client'
 import { useMobile } from '@/app/_common'
 import { Box } from '@mui/material'
-import { RefObject, useEffect, useLayoutEffect, useRef } from 'react'
+import { RefObject, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import fragmentShader from './frag.glsl'
 import vertexShader from './vert.glsl'
@@ -9,23 +9,6 @@ import vertexShader from './vert.glsl'
 export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; ww: number; wh: number }) {
   const mobile = useMobile()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) {
-      return
-    }
-    const observer = new ResizeObserver(([entry]) => {
-      console.log(`canvas: ${entry.contentRect.height}`)
-      console.log({
-        canvasBottom: canvas.getBoundingClientRect().bottom,
-        innerHeight: window.innerHeight,
-        visualHeight: window.visualViewport?.height,
-      })
-    })
-    observer.observe(canvas)
-    return () => observer.disconnect()
-  }, [])
 
   useEffect(() => {
     if (ww <= 0 || wh <= 0) {
