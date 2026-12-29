@@ -1,5 +1,3 @@
-declare module 'three'
-
 declare module '*.glsl' {
   const source: string
   export default source

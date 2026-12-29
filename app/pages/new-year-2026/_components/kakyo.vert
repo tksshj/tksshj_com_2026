@@ -83,8 +83,8 @@ void main() {
   vec3 gridPos = gridFromIndex(aIndex);
   vec3 flowPos = gridPos;
   float strength = 0.2 * (1.0 - uPos);
-  float noise = gnoise21(gridPos.xy * (uTime + 100.0) * 0.01);
-  float seed = noise * (10.0 + uTime);
+  float noise = gnoise21(gridPos.xy + vec2(uTime * 0.01, 0.0));
+  float seed = noise * 10.0;
   flowPos.xy += flow(gridPos.xy * 0.1 + seed * 0.2, uTime * 0.1) * strength;
   vec3 scatteredPos = flowPos * gnoise21(flowPos.xy) * 2.5;
   float aspect = uResolution.x / uResolution.y;

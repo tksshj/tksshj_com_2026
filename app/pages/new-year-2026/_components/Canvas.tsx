@@ -1,5 +1,4 @@
 'use client'
-import { useMobile } from '@/app/_common'
 import { Box } from '@mui/material'
 import { RefObject, useEffect, useRef } from 'react'
 import * as THREE from 'three'
@@ -24,7 +23,6 @@ function shuffleIndices(n: number) {
 }
 
 export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; ww: number; wh: number }) {
-  const mobile = useMobile()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const { canvasRef: kakyoCanvasRef, points } = useCanvasMaskPoints({ text: '佳境', ww, wh })
 
