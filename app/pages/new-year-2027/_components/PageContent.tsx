@@ -20,8 +20,8 @@ export default function PageContent() {
         return
       }
       posRef.current = Math.min(1.0, window.scrollY / scrollableHeight)
-      if (0.05 < posRef.current && iconContainerRef.current) {
-        iconContainerRef.current.style.opacity = '0'
+      if (iconContainerRef.current) {
+        iconContainerRef.current.style.opacity = posRef.current > 0.05 ? '0' : '1'
       }
     }
     window.addEventListener('scroll', handleScroll)
@@ -75,10 +75,10 @@ export default function PageContent() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          mixBlendMode: 'difference',
+          mixBlendMode: 'multiply',
         }}
       >
-        <ArrowDownward sx={{ fontSize: '20vw', color: (theme) => theme.palette.text.primary }} />
+        <ArrowDownward sx={{ fontSize: '20vw', color: '#2e2636' }} />
       </Box>
 
       {/* フォントをロードする必要がある */}
