@@ -1,6 +1,6 @@
 'use client'
 import { ArrowDownward } from '@mui/icons-material'
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Canvas from './Canvas'
 
@@ -20,7 +20,6 @@ export default function PageContent() {
         return
       }
       posRef.current = Math.min(1.0, window.scrollY / scrollableHeight)
-
       if (0.05 < posRef.current && iconContainerRef.current) {
         iconContainerRef.current.style.opacity = '0'
       }
@@ -39,7 +38,6 @@ export default function PageContent() {
     }
     const observer = new ResizeObserver(([entry]) => {
       setSize({ ww: entry.contentRect.width, wh: entry.contentRect.height })
-      console.log(`canvasContainer: ${entry.contentRect.height}`)
     })
     observer.observe(canvasContainer)
     return () => observer.disconnect()
@@ -82,12 +80,8 @@ export default function PageContent() {
       >
         <ArrowDownward sx={{ fontSize: '20vw', color: (theme) => theme.palette.text.primary }} />
       </Box>
-    </Box>
-  )
-}
 
-/*
-
+      {/* フォントをロードする必要がある */}
       <span
         style={{
           position: 'absolute',
@@ -98,4 +92,6 @@ export default function PageContent() {
       >
         佳境
       </span>
- */
+    </Box>
+  )
+}

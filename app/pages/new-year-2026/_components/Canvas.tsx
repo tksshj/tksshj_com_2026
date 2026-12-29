@@ -1,12 +1,12 @@
 'use client'
 import { Box } from '@mui/material'
-import { RefObject, useEffect, useLayoutEffect, useRef } from 'react'
+import { RefObject, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import bgFragmentShader from './bg.frag'
 import bgVertexShader from './bg.vert'
 import kakyoFragmentShader from './kakyo.frag'
 import kakyoVertexShader from './kakyo.vert'
-import useKakyoPoints from './useKakyoPoints'
+import useCanvasMaskPoints from './useCanvasMaskPoints'
 
 function shuffleIndices(n: number) {
   const arr = new Uint32Array(n)
@@ -24,24 +24,7 @@ function shuffleIndices(n: number) {
 
 export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; ww: number; wh: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const { canvasRef: kakyoCanvasRef, points } = useKakyoPoints({ text: '佳境', ww, wh })
-
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) {
-      return
-    }
-    const observer = new ResizeObserver(([entry]) => {
-      console.log(`canvas: ${entry.contentRect.height}`)
-      console.log({
-        canvasBottom: canvas.getBoundingClientRect().bottom,
-        innerHeight: window.innerHeight,
-        visualHeight: window.visualViewport?.height,
-      })
-    })
-    observer.observe(canvas)
-    return () => observer.disconnect()
-  }, [])
+  const { canvasRef: kakyoCanvasRef, points } = useCanvasMaskPoints({ text: '佳境', ww, wh })
 
   useEffect(() => {
     if (ww <= 0 || wh <= 0 || !kakyoCanvasRef.current || points.length <= 0) {
@@ -86,7 +69,7 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     textureGeometry.setIndex([0, 1, 2, 0, 2, 3])
 
     const textureMesh = new THREE.Mesh(textureGeometry, textureMaterial)
-    // scene.add(textureMesh)
+    scene.add(textureMesh)
 
     const total = points.length
     const gridSize = Math.floor(Math.sqrt(total))
@@ -135,6 +118,8 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
     let rafId = 0
     let running = true
     let last = performance.now()
+    let currentPos = posRef.current
+
     const animate = (now: number) => {
       if (!running) {
         return
@@ -142,11 +127,14 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
       const dt = (now - last) * 0.001
       last = now
 
-      textureMaterial.uniforms.uPos.value = posRef.current
+      const smoothing = 1 - Math.exp(-10 * dt)
+      currentPos += (posRef.current - currentPos) * smoothing
+
+      textureMaterial.uniforms.uPos.value = currentPos
 
       pointsMaterial.uniforms.uTime.value += dt
 
-      const pointsPos = posRef.current < 0.5 ? posRef.current / 0.5 : 1.0 - (posRef.current - 0.5) / 0.5
+      const pointsPos = currentPos < 0.5 ? currentPos / 0.5 : 1.0 - (currentPos - 0.5) / 0.5
       pointsMaterial.uniforms.uPos.value = Math.min(1.0, pointsPos)
 
       renderer.render(scene, camera)
@@ -177,36 +165,4 @@ export default function Canvas({ posRef, ww, wh }: { posRef: RefObject<number>; 
       }}
     />
   )
-
-  // return (
-  //   <Box
-  //     sx={{
-  //       position: 'relative',
-  //       width: '100%',
-  //       height: '100%',
-  //     }}
-  //   >
-  //     <Box
-  //       sx={{
-  //         position: 'absolute',
-  //         left: '0',
-  //         top: '0',
-  //         width: '100%',
-  //         height: '100%',
-  //         display: 'flex',
-  //         justifyContent: 'center',
-  //       }}
-  //     >
-  //       <Box
-  //         sx={{
-  //           // aspectRatio: 1,
-  //           width: '100%',
-  //           height: '100%',
-  //           canvas: { width: '100%' },
-  //         }}
-  //         ref={mountRef}
-  //       />
-  //     </Box>
-  //   </Box>
-  // )
 }
