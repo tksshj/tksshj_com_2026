@@ -9,14 +9,19 @@ import Link from 'next/link'
 
 const index: Index = [
   {
-    path: '/pages/hepeu-2026',
-    title: 'hepeu-2026',
-    description: 'hepeu.comのTOPページです。',
+    path: '/pages/new-year-2027',
+    title: 'new-year-2027',
+    description: '書き初めです。',
   },
   {
     path: '/pages/new-year-2026',
     title: 'new-year-2026',
     description: '書き初めです。',
+  },
+  {
+    path: '/pages/hepeu-2026',
+    title: 'hepeu-2026',
+    description: 'hepeu.comのTOPページです。',
   },
   {
     path: '/atelier',

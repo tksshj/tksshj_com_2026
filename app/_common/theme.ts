@@ -1,6 +1,21 @@
 'use client'
 import { alpha, createTheme, PaletteOptions } from '@mui/material/styles'
 
+declare module '@mui/material/styles' {
+  interface Palette {
+    accent: {
+      main: string
+      subtle: string
+    }
+  }
+  interface PaletteOptions {
+    accent?: {
+      main: string
+      subtle: string
+    }
+  }
+}
+
 export const hepeuNavy = {
   50: '#f4f5f7',
   100: '#e4e7ec',
@@ -21,6 +36,10 @@ export const palette: PaletteOptions = {
     light: hepeuNavy[400],
     dark: hepeuNavy[800],
     contrastText: '#ffffff',
+  },
+  accent: {
+    main: '#e91e63',
+    subtle: alpha('#e91e63', 0.04),
   },
   background: {
     default: hepeuNavy[100],
